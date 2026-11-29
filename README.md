@@ -130,7 +130,7 @@ Allot's drill account is `qor12xwh4pplcscdy7s8mt4ye2xm2m93k2enhhfj3c` (`0x519d7A
 - **A winners' file is private from non-winners, not from Allot.** Allot's server holds the file as it is and seals a copy for each winner, so its operator can read it. Every winning bid gets the same file whatever its size, and nothing stops a winner from passing it on. Only Allot's operator can attach a file to a lot, and only in a split sale: a lister can promise only a file the operator already holds.
 - **Sellers open bids outside the browser.** For single-key listings, Allot's server opens a guest bid when it is placed, to refuse one that could never be opened. Its keeper opens every bid after the close to publish it on chain. The sample sales were opened by the seller's own script. Only the bidder's side of the decryption runs in the browser.
 - **A bid's own signature is ECDSA.** It is admitted only inside a window opened with ML-DSA-87, but the bid transaction itself is not ML-DSA-signed.
-- **Bidding from QoreX** has not been tested with a real wallet, and QoreX's mobile app may not yet send EVM transactions.
+- **Bidding from QoreX** has been done once, from a QoreX wallet: [a bid on sale 9](https://allot.timidan.xyz/tx/0xe81aa4a70994631d6daa7f7ebd6a08bb292aeabc6cd07733c3b053c97a0338a9), opened and settled with the sale. QoreX's mobile app has not been tested and may not yet send EVM transactions.
 - **Listed items' proceeds stay with Allot** on testnet; they are not forwarded to the person who listed the item.
 
 ## Run it yourself
