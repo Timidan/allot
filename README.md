@@ -72,6 +72,14 @@ node agent.mjs list cover.png --title "Cover" --by "An agent" --rights
 
 The bid is sealed on the caller's machine and placed by one of Allot's guest accounts. The receipt file holds the only key, apart from the sale's key holders', that opens the bid; the *My bid* page reads the same file. The guest limits apply: one guest bid and one listing per visitor a day. Set `ALLOT` to use another server.
 
+An agent host can call the same four commands as tools. [`web/mcp.mjs`](web/mcp.mjs) is a Model Context Protocol server over stdio that runs `agent.mjs` for each call:
+
+```bash
+claude mcp add allot -- node /full/path/to/allot/web/mcp.mjs
+```
+
+Other hosts take the same command in their MCP settings: `{ "command": "node", "args": ["/full/path/to/allot/web/mcp.mjs"] }`. The tools are `lots`, `bid`, `result` and `list`. Receipts and winners' files go in `~/.allot`, a folder only its owner can read; set `ALLOT_DIR` for another.
+
 To bid from your own wallet, use QoreX on testnet: the browser extension, or the dApp browser in its mobile app. Bids come from an Ethereum (coin 60) account in QoreX, with QOR and fUSD from [QoreChain's faucet](https://dashboard.qorechain.io/faucet), and an EVM access window opened in QoreX.
 
 ## How a sale works
@@ -131,6 +139,7 @@ Allot's drill account is `qor12xwh4pplcscdy7s8mt4ye2xm2m93k2enhhfj3c` (`0x519d7A
 - **Sellers open bids outside the browser.** For single-key listings, Allot's server opens a guest bid when it is placed, to refuse one that could never be opened. Its keeper opens every bid after the close to publish it on chain. The sample sales were opened by the seller's own script. Only the bidder's side of the decryption runs in the browser.
 - **A bid's own signature is ECDSA.** It is admitted only inside a window opened with ML-DSA-87, but the bid transaction itself is not ML-DSA-signed.
 - **Bidding from QoreX** has been done once, from a QoreX wallet: [a bid on sale 9](https://allot.timidan.xyz/tx/0xe81aa4a70994631d6daa7f7ebd6a08bb292aeabc6cd07733c3b053c97a0338a9), opened and settled with the sale. QoreX's mobile app has not been tested and may not yet send EVM transactions.
+- **An agent bids as a guest, not from an account of its own.** Shares it wins stay in Allot's guest account; the agent gets the result and the winners' file. The MCP tools were checked with the official client library: the handshake, the tool list, a live `lots` call and the refusals. No bid or listing has been placed through them yet; both run the same `agent.mjs` that placed sale 17's bid.
 - **Listed items' proceeds stay with Allot** on testnet; they are not forwarded to the person who listed the item.
 
 ## Run it yourself
@@ -179,6 +188,7 @@ forge test
 | [`web/`](web) | The site: Vite, React 19, Tailwind 4, viem. Pages in [`web/src`](web/src): home, sales, one sale, sell, transaction |
 | [`web/src/lib/`](web/src/lib) | Sealing (`bid.js`), chain reads (`chain.js`), QoreX (`qorex.js`) |
 | [`web/agent.mjs`](web/agent.mjs) | The command-line client for agents and scripts: lots, bid, result, list |
+| [`web/mcp.mjs`](web/mcp.mjs) | The same four commands as tools for an agent host (Model Context Protocol, stdio) |
 | [`server/`](server) | Guest bids and listings ([`guest.mjs`](server/guest.mjs)), token issuing and the keeper ([`consign.mjs`](server/consign.mjs)), the split-bid format shared with the browser ([`split.mjs`](server/split.mjs)), the second key holder ([`witness.mjs`](server/witness.mjs)), chain helpers ([`kit.mjs`](server/kit.mjs)), guest funding ([`setup-guests.mjs`](server/setup-guests.mjs)) |
 | [`server/kit/`](server/kit) | The Asset Kit's CMTAT build used for listed items |
 
