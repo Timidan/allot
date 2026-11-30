@@ -1,6 +1,6 @@
 # How AI was used to build Allot
 
-Allot was built by one person, Timidan, with three AI tools from 11 to 29 November 2026. The AI wrote most of the code, the docs and the video. The owner made the decisions and did everything that needed a real person, a wallet or a key.
+Allot was built by one person, Timidan, with three AI tools from 11 to 30 November 2026. The AI wrote most of the code, the docs and the video. The owner made the decisions and did everything that needed a real person, a wallet or a key.
 
 ## Tools
 
@@ -21,7 +21,7 @@ Allot was built by one person, Timidan, with three AI tools from 11 to 29 Novemb
 6. **Review.** A panel of five AI judges (three Claude roles, Codex reading the code, Agy comparing other entries) scored the build against the category. The commit "Make the claims precise and fix what the review panel found" holds the fixes.
 7. **Video.** Claude wrote the storyboard, the specification and the brief; Codex built the film in HyperFrames (HTML rendered to video); Claude reviewed each draft frame by frame and measured its loudness.
 8. **Q-Day Drill.** Claude wrote the drill script, made a fresh account for it, and attacked that account with the ECDSA key alone before the drill to check what the chain refuses (see the README).
-9. **After the first version (19 to 29 November).** Bid receipts were added. Claude compared Allot with the other sealed-bid entries, then added split-key bids with a second key holder and the scroll-driven explainer on the home page. Claude, Codex and Agy were each asked, apart, what agents could use sealed bids for; the agent tool, its MCP server and the winners' file came from that. Claude ran split bids, the agent tool and the file delivery on testnet before they went live; the MCP server was checked with the official client library.
+9. **After the first version (19 to 30 November).** Bid receipts were added. Claude compared Allot with the other sealed-bid entries, then added split-key bids with a second key holder and the scroll-driven explainer on the home page. Claude, Codex and Agy were each asked, apart, what agents could use sealed bids for; the agent tool, its MCP server and the winners' file came from that. Claude ran split bids, the agent tool and the file delivery on testnet before they went live; the MCP server was checked with the official client library.
 
 ## What the AI generated
 
