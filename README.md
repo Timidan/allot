@@ -75,7 +75,10 @@ The bid is sealed on the caller's machine and placed by one of Allot's guest acc
 An agent host can call the same four commands as tools. [`web/mcp.mjs`](web/mcp.mjs) is a Model Context Protocol server over stdio that runs `agent.mjs` for each call:
 
 ```bash
-claude mcp add allot -- node /full/path/to/allot/web/mcp.mjs
+# from web/, after npm install; one line for your host
+claude mcp add --scope user allot -- node "$PWD/mcp.mjs"
+codex mcp add allot -- node "$PWD/mcp.mjs"
+gemini mcp add --scope user allot node "$PWD/mcp.mjs"
 ```
 
 Other hosts take the same command in their MCP settings: `{ "command": "node", "args": ["/full/path/to/allot/web/mcp.mjs"] }`. The tools are `lots`, `bid`, `result` and `list`. Receipts and winners' files go in `~/.allot`, a folder only its owner can read; set `ALLOT_DIR` for another.
@@ -139,7 +142,7 @@ Allot's drill account is `qor12xwh4pplcscdy7s8mt4ye2xm2m93k2enhhfj3c` (`0x519d7A
 - **Sellers open bids outside the browser.** For single-key listings, Allot's server opens a guest bid when it is placed, to refuse one that could never be opened. Its keeper opens every bid after the close to publish it on chain. The sample sales were opened by the seller's own script. Only the bidder's side of the decryption runs in the browser.
 - **A bid's own signature is ECDSA.** It is admitted only inside a window opened with ML-DSA-87, but the bid transaction itself is not ML-DSA-signed.
 - **Bidding from QoreX** has been done once, from a QoreX wallet: [a bid on sale 9](https://allot.timidan.xyz/tx/0xe81aa4a70994631d6daa7f7ebd6a08bb292aeabc6cd07733c3b053c97a0338a9), opened and settled with the sale. QoreX's mobile app has not been tested and may not yet send EVM transactions.
-- **An agent bids as a guest, not from an account of its own.** Shares it wins stay in Allot's guest account; the agent gets the result and the winners' file. The MCP tools were checked with the official client library: the handshake, the tool list, a live `lots` call and the refusals. No bid or listing has been placed through them yet; both run the same `agent.mjs` that placed sale 17's bid.
+- **An agent bids as a guest, not from an account of its own.** Shares it wins stay in Allot's guest account; the agent gets the result and the winners' file. The MCP tools were checked with the official client library: the handshake, the tool list, a live `lots` call and the refusals. From a fresh clone, Claude Code lists the server as connected; Codex and Gemini CLI accept their line and store it. No bid or listing has been placed through them yet; both run the same `agent.mjs` that placed sale 17's bid.
 - **Listed items' proceeds stay with Allot** on testnet; they are not forwarded to the person who listed the item.
 
 ## Run it yourself

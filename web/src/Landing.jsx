@@ -36,6 +36,62 @@ const Section = ({ id, title, sub, pin, children }) => (
     </Grid>
   </section>
 );
+// How an agent host gets Allot's tools: the checkout, then the host's own command to add the server in web/mcp.mjs.
+// Each line was run from a fresh clone. "$PWD" is the shell's, so nothing in the text needs editing before it is pasted.
+const CLONE = "git clone https://github.com/Timidan/allot && cd allot/web && npm install";
+const HOSTS = [
+  ["Claude Code", "claude-code", 'claude mcp add --scope user allot -- node "$PWD/mcp.mjs"'],
+  ["Codex", "codex", 'codex mcp add allot -- node "$PWD/mcp.mjs"'],
+  ["Gemini CLI", "gemini", 'gemini mcp add --scope user allot node "$PWD/mcp.mjs"'],
+];
+function Connect() {
+  const [at, setAt] = useState(0);
+  const [copied, setCopied] = useState(false);
+  const tabs = useRef([]);
+  const lines = [CLONE, HOSTS[at][2]];
+  const copy = () => navigator.clipboard?.writeText(lines.join("\n")).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1400); }, () => {});
+  const pick = (i) => {
+    const next = (i + HOSTS.length) % HOSTS.length;
+    setAt(next);
+    setCopied(false);
+    tabs.current[next]?.focus();
+  };
+  return (
+    <div className="mb-12">
+      <div aria-label="Agent host" className="flex gap-x-4 border-b border-foreground/15 sm:gap-x-6" role="tablist">
+        {HOSTS.map(([name, icon], i) => (
+          <button
+            aria-controls="connect-panel"
+            aria-label={name}
+            aria-selected={i === at}
+            className={`-mb-px inline-flex min-h-11 items-center gap-2 whitespace-nowrap border-b-2 text-[15px] sm:text-[17px] ${i === at ? "border-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}
+            id={`connect-tab-${i}`}
+            key={name}
+            onClick={() => pick(i)}
+            onKeyDown={(event) => { if (event.key === "ArrowRight") pick(i + 1); if (event.key === "ArrowLeft") pick(i - 1); }}
+            ref={(el) => { tabs.current[i] = el; }}
+            role="tab"
+            tabIndex={i === at ? 0 : -1}
+            type="button"
+          >
+            {/* The host's mark, cut from the text colour so it follows the tab's state and the theme. */}
+            <span aria-hidden="true" className="size-4 flex-none bg-current" style={{ mask: `url(/clients/${icon}.svg) center / contain no-repeat`, WebkitMask: `url(/clients/${icon}.svg) center / contain no-repeat` }} />
+            {/* On the narrowest phones the three names don't fit beside their marks, so each keeps its first word. */}
+            <span>{name.split(" ")[0]}{name.includes(" ") ? <span className="max-[399px]:hidden">{name.slice(name.indexOf(" "))}</span> : null}</span>
+          </button>
+        ))}
+      </div>
+      <div aria-labelledby={`connect-tab-${at}`} className="flex flex-col gap-x-6 gap-y-1 pt-4 sm:flex-row sm:items-start" id="connect-panel" role="tabpanel">
+        <div className="min-w-0 flex-1 space-y-3">
+          {lines.map((line) => <code className="block font-mono text-[14px] leading-relaxed [overflow-wrap:anywhere] sm:text-[15px]" key={line}>{line}</code>)}
+        </div>
+        <button className={`self-start ${link} ${tap}`} onClick={copy} type="button">
+          {copied ? "Copied" : "Copy"}
+        </button>
+      </div>
+    </div>
+  );
+}
 // Chain reads take a few seconds, so an empty section says what it is waiting for.
 const Waiting = ({ down, className = "" }) => (
   <p className={`h-64 text-[17px] text-muted-foreground ${className}`}>{down ? "QoreChain testnet didn't answer. Reload the page to try again." : "Reading QoreChain testnet…"}</p>
@@ -259,9 +315,10 @@ export default function Landing() {
 
       <Section
         id="agents"
-        sub={<Sub>The guest route also works from a shell, with no browser and no wallet. The bid is sealed on the caller's machine, and a private receipt file opens it later. A lot can come with a file, sealed to each winner's receipt.</Sub>}
+        sub={<Sub>The guest route also works from an agent host or a shell, with no browser and no wallet. The bid is sealed on the caller's machine, and a private receipt file opens it later. A lot can come with a file, sealed to each winner's receipt.</Sub>}
         title="An agent or a script can bid too"
       >
+        <Connect />
         <dl className="@container border-t border-foreground/15">
           {[
             ["node agent.mjs lots", "The lots open now, with their terms."],
